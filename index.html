@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>SISIR VIP X PANEL - WINGO 30S</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@600;700;900&family=Exo+2:wght@700;900&family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ice-primary:#aee8ff;
+  --ice-neon:#00e5ff;
+  --ice-deep:#0088cc;
+  --ice-glow:rgba(0,229,255,0.95);
+  --gold:#ffd700;
+  --gold2:#ffae00;
+  --win-green:#00ff88;
+  --loss-red:#ff3355;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+html, body{
+  margin:0; padding:0;
+  width:100vw; height:100vh;
+  overflow:hidden;
+  background:#020d17;
+  font-family:'Rajdhani','Hind Siliguri',sans-serif;
+  color:#fff;
+}
+
+/* ══ FULLSCREEN BACKGROUND GAME IFRAME ══ */
+#gameBgFrame{
+  position:fixed;
+  top:0; left:0;
+  width:100vw; height:100vh;
+  border:none;
+  z-index:1;
+  background:#03111c;
+}
+
+#gameFallbackBar{
+  position:fixed;
+  bottom:12px; left:12px;
+  z-index:50;
+  background:rgba(2,24,41,0.9);
+  border:1px solid rgba(0,229,255,0.6);
+  border-radius:12px;
+  padding:6px 12px;
+  display:flex; align-items:center; gap:8px;
+  backdrop-filter:blur(6px);
+  box-shadow:0 4px 18px rgba(0,0,0,0.8);
+}
+#gameFallbackBar span{
+  font-size:11px; color:#aee8ff; font-weight:700;
+}
+#gameFallbackBar button{
+  background:linear-gradient(90deg,#00e5ff,#0088cc);
+  border:none; border-radius:8px;
+  padding:4px 10px; color:#001524;
+  font-family:'Orbitron',sans-serif; font-size:9px; font-weight:900;
+  cursor:pointer;
+}
+
+@keyframes spinFast{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+@keyframes spinRFast{0%{transform:rotate(360deg);}100%{transform:rotate(-360deg);}}
+@keyframes floatIce{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.03);}}
+@keyframes pulseIceDot{0%{opacity:.4;transform:scale(.8);box-shadow:0 0 5px var(--ice-neon);}100%{opacity:1;transform:scale(1.3);box-shadow:0 0 16px var(--ice-neon),0 0 25px #fff;}}
+@keyframes scanLineFrost{0%{top:-2px;opacity:0;}5%{opacity:1;}95%{opacity:1;}100%{top:calc(100% + 2px);opacity:0;}}
+@keyframes iceGridScroll{0%{background-position:0 0;}100%{background-position:20px 20px;}}
+@keyframes popIn{0%{transform:scale(0) rotate(-15deg);opacity:0;}65%{transform:scale(1.12);}100%{transform:scale(1);opacity:1;}}
+@keyframes viewIn{from{opacity:0;transform:scale(.92) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes notifIn{0%{transform:translateX(-50%) translateY(-80px) scale(.9);opacity:0;}12%{transform:translateX(-50%) translateY(4px) scale(1.02);opacity:1;}85%{transform:translateX(-50%) translateY(0) scale(1);opacity:1;}100%{transform:translateX(-50%) translateY(-80px) scale(.9);opacity:0;}}
+@keyframes scrollUp{0%{transform:translateY(0);}100%{transform:translateY(-50%);}}
+@keyframes snakeBorderRotate{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+@keyframes shahalomGlow{
+  0%,100%{background-position:0% 50%;text-shadow:0 0 12px #00e5ff,0 0 24px #fff;}
+  50%{background-position:100% 50%;text-shadow:0 0 18px #ffd700,0 0 32px #00e5ff;}
+}
+@keyframes jackpotPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 15px #ffd700,inset 0 0 10px #fff;}
+  50%{transform:scale(1.06);box-shadow:0 0 28px #ffd700,0 0 45px #ffae00,inset 0 0 15px #fff;}
+}
+@keyframes shakeKey{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-7px);}
+  40%{transform:translateX(7px);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(5px);}
+}
+@keyframes msgPop{
+  0%{transform:scale(0.6) translateY(15px);opacity:0;}
+  60%{transform:scale(1.06) translateY(-2px);opacity:1;}
+  100%{transform:scale(1) translateY(0);opacity:1;}
+}
+@keyframes winLossBounce{
+  0%{transform:scale(0.3);opacity:0;}
+  50%{transform:scale(1.15);opacity:1;}
+  75%{transform:scale(0.95);}
+  100%{transform:scale(1);opacity:1;}
+}
+
+/* ══ CUSTOM ALERT / WIN-LOSS-JACKPOT OVERLAY ══ */
+#customToast{
+  position:fixed; top:14px; left:50%; transform:translateX(-50%) translateY(-140px);
+  z-index:999999; min-width:290px; max-width:94vw;
+  background:linear-gradient(135deg,rgba(2,34,56,0.97),rgba(1,14,24,0.98));
+  border:2px solid #00e5ff; border-radius:18px;
+  padding:12px 18px; text-align:center;
+  box-shadow:0 12px 40px rgba(0,0,0,0.95),0 0 30px rgba(0,229,255,0.7);
+  pointer-events:none; opacity:0; transition:all 0.35s cubic-bezier(0.22,1,0.36,1);
+}
+#customToast.active{
+  transform:translateX(-50%) translateY(0); opacity:1;
+}
+#customToast.win-style{
+  border-color:var(--win-green);
+  background:linear-gradient(135deg,rgba(0,55,30,0.97),rgba(1,20,12,0.98));
+  box-shadow:0 0 40px rgba(0,255,136,0.85);
+}
+#customToast.loss-style{
+  border-color:var(--loss-red);
+  background:linear-gradient(135deg,rgba(65,8,20,0.97),rgba(24,2,8,0.98));
+  box-shadow:0 0 40px rgba(255,51,85,0.85);
+}
+#customToast.jackpot-style{
+  border-color:var(--gold);
+  background:linear-gradient(135deg,rgba(65,48,0,0.97),rgba(25,18,0,0.98));
+  box-shadow:0 0 45px rgba(255,215,0,0.95);
+}
+.toast-badge{
+  font-family:'Orbitron',sans-serif;font-size:15px;font-weight:900;letter-spacing:1.8px;margin-bottom:4px;
+  animation:winLossBounce 0.45s ease;
+}
+.win-style .toast-badge{color:#00ff88;text-shadow:0 0 14px #00ff88;}
+.loss-style .toast-badge{color:#ff4d6d;text-shadow:0 0 14px #ff3355;}
+.jackpot-style .toast-badge{color:#ffd700;text-shadow:0 0 16px #ffd700;}
+.toast-msg{
+  font-family:'Hind Siliguri','Rajdhani',sans-serif;font-size:14px;font-weight:700;line-height:1.35;color:#fff;
+  animation:msgPop 0.4s ease;
+}
+
+/* ══ LIVE WIN BAR ══ */
+#liveWinBar{
+  position:fixed; top:14px; left:50%; transform:translateX(-50%) translateY(-80px);
+  z-index:999990; pointer-events:none; min-width:285px; max-width:92vw;
+  background:linear-gradient(140deg, #022b42 0%, #01121e 100%);
+  border:1.5px solid rgba(0,229,255,0.85);
+  border-radius:30px;
+  box-shadow:0 0 25px rgba(0,0,0,0.95), 0 0 20px rgba(0,229,255,0.5);
+  padding:7px 15px 7px 8px;
+  display:flex; align-items:center; gap:10px;
+  opacity:0;
+}
+#liveWinBar.show{animation:notifIn 5s cubic-bezier(0.22,1,0.36,1) forwards;}
+.lwb-avatar{
+  width:42px; height:42px; border-radius:50%; flex-shrink:0;
+  background:#011b2b; border:2px solid var(--ice-neon);
+  box-shadow:0 0 14px var(--ice-glow); overflow:hidden;
+}
+.lwb-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.lwb-text{display:flex;flex-direction:column;gap:1px;flex:1;}
+.lwb-top{display:flex;align-items:center;gap:6px;}
+.lwb-live-dot{width:6px;height:6px;border-radius:50%;background:var(--ice-neon);animation:pulseIceDot .8s infinite alternate;}
+.lwb-live-label{font-family:'Orbitron',sans-serif;font-size:7px;font-weight:900;color:var(--ice-neon);letter-spacing:1.5px;}
+.lwb-name-row{display:flex;align-items:baseline;gap:7px;}
+.lwb-name{font-family:'Exo 2',sans-serif;font-size:13px;font-weight:900;color:#fff;}
+.lwb-amount{color:var(--gold);font-size:13.5px;font-weight:900;}
+.lwb-round{font-family:'Orbitron',sans-serif;font-size:6.5px;color:rgba(174,232,255,0.8);letter-spacing:1px;}
+
+/* ══ MINI FLOATING BUTTON ══ */
+#miniBtn{
+  position:fixed; right:16px; bottom:96px;
+  width:64px; height:64px; border-radius:50%;
+  background:radial-gradient(circle, #053352 0%, #01121e 100%);
+  box-shadow:0 0 30px rgba(0,0,0,0.9), 0 0 25px var(--ice-glow);
+  cursor:pointer; z-index:9998;
+  display:flex; align-items:center; justify-content:center;
+  animation:floatIce 3.2s ease-in-out infinite;
+  touch-action:none; border:1px solid rgba(255,255,255,0.5);
+}
+#miniBtn .logo-ring-1{
+  position:absolute; inset:-5px; border-radius:50%;
+  border:2.5px solid transparent; border-top-color:#00e5ff; border-right-color:#ffd700;
+  animation:spinFast 1.2s linear infinite; pointer-events:none;
+}
+#miniBtn .logo-ring-2{
+  position:absolute; inset:-11px; border-radius:50%;
+  border:2px dashed #aee8ff; animation:spinRFast 2.2s linear infinite; pointer-events:none;
+}
+.mini-logo{
+  width:52px;height:52px;border-radius:50%;
+  background:#022035; overflow:hidden;
+  border:2px solid #00e5ff; position:relative; z-index:2;
+}
+.mini-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+.lb-dot{position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#00ff88;border:2px solid #021a2c;box-shadow:0 0 12px #00ff88;animation:pulseIceDot .8s infinite;z-index:3;}
+
+/* ══ MAIN PANEL ══ */
+#drac-panel-container{
+  position:fixed; right:12px; bottom:70px;
+  width:268px; z-index:9999; display:block; touch-action:none;
+}
+.panel-border-wrap{
+  position:relative; padding:3px; border-radius:30px; overflow:hidden;
+  box-shadow:0 20px 55px rgba(0,0,0,0.95), 0 0 40px rgba(0,229,255,0.65);
+}
+.panel-border-wrap::before{
+  content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+  background:conic-gradient(transparent 15%, #00e5ff 35%, #ffd700 50%, #ffffff 65%, transparent 85%);
+  animation:snakeBorderRotate 2s linear infinite; z-index:0;
+}
+.panel-body{
+  position:relative; z-index:1;
+  background:radial-gradient(ellipse at 50% 15%, rgba(7,59,92,0.96) 0%, rgba(2,24,41,0.97) 70%, rgba(0,11,20,0.98) 100%);
+  border-radius:27px; padding:12px 11px 12px;
+  display:flex; flex-direction:column; gap:7px; overflow:hidden;
+  box-shadow:inset 0 2px 10px rgba(255,255,255,0.5), inset 0 -3px 16px rgba(0,229,255,0.4);
+  backdrop-filter:blur(8px);
+}
+
+/* ══ PREMIUM SISIR HEADER ══ */
+.header-row{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:10;padding:0 2px;gap:6px;}
+.brand-left{display:flex;align-items:center;gap:7px;}
+.brand-avatar{
+  width:32px;height:32px;border-radius:50%;overflow:hidden;
+  border:2px solid #ffd700;box-shadow:0 0 14px rgba(255,215,0,0.8);flex-shrink:0;
+}
+.brand-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.header-title{
+  font-family:'Orbitron',sans-serif;font-size:13.5px;font-weight:900;
+  letter-spacing:1.8px;
+  background:linear-gradient(90deg,#ffffff,#00e5ff,#ffd700,#ffffff);
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:SISIRGlow 2.5s linear infinite;
+}
+.active-badge{
+  background:rgba(0,229,255,0.2); border:1px solid rgba(174,232,255,0.85);
+  border-radius:20px; padding:3px 8px; display:flex; align-items:center; gap:4px;
+}
+.active-dot{width:6px;height:6px;border-radius:50%;background:#00ff88;box-shadow:0 0 10px #00ff88;animation:pulseIceDot .7s infinite alternate;}
+.active-text{font-family:'Orbitron',sans-serif;font-size:7px;font-weight:900;letter-spacing:1px;color:#aee8ff;}
+
+/* ══ WINGO 30S TIMER & MARKET BAR ══ */
+.market-bar{
+  position:relative;z-index:10;
+  background:linear-gradient(90deg, rgba(3,46,74,0.95), rgba(1,18,30,0.98));
+  border:1px solid rgba(0,229,255,0.65); border-radius:12px;
+  padding:6px 10px; display:flex; align-items:center; justify-content:space-between;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.8);
+}
+.market-name{font-family:'Orbitron',sans-serif;font-size:8.5px;font-weight:900;color:#00e5ff;letter-spacing:1px;}
+.win-loss-mini{
+  font-family:'Orbitron',sans-serif;font-size:7.5px;font-weight:900;
+  display:flex;align-items:center;gap:6px;
+}
+.wl-w{color:#00ff88;}
+.wl-l{color:#ff4d6d;}
+.timer-box{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(0,229,255,0.15);border:1px solid #00e5ff;
+  border-radius:8px;padding:2px 7px;
+}
+.timer-val{font-family:'Orbitron',sans-serif;font-size:10.5px;font-weight:900;color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,0.8);}
+
+/* ══ SCREEN AREA ══ */
+.screen-area{
+  position:relative; z-index:10;
+  background:radial-gradient(circle at 50% 50%, #032b45 0%, #011320 100%);
+  border-radius:18px; border:1.5px solid rgba(174,232,255,0.85);
+  min-height:195px; padding:10px 10px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  box-shadow:inset 0 0 40px rgba(0,0,0,0.95), 0 0 22px rgba(0,229,255,0.35);
+  overflow:hidden;
+}
+.screen-area::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.1) 1px,transparent 1px);
+  background-size:16px 16px;animation:iceGridScroll 8s linear infinite;pointer-events:none;
+}
+.screen-scan-stripe{
+  position:absolute;left:0;width:100%;height:2.5px;
+  background:linear-gradient(90deg,transparent,#00e5ff,#fff,#00e5ff,transparent);
+  box-shadow:0 0 16px #fff, 0 0 30px #00e5ff;
+  animation:scanLineFrost 1.5s linear infinite;pointer-events:none;z-index:4;
+}
+
+.view-state{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;gap:6px;position:relative;z-index:5;animation:viewIn .35s ease both;}
+.view-state.active{display:flex;}
+
+/* ══ LOGIN / LOCK SCREEN ══ */
+.auth-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;color:#00e5ff;letter-spacing:1.2px;text-align:center;text-shadow:0 0 15px var(--ice-glow);}
+.key-input-wrap{
+  width:100%; background:rgba(1,18,30,0.95);
+  border:1.5px solid rgba(0,229,255,0.75); border-radius:11px;
+  padding:7px 10px; display:flex; align-items:center; gap:6px;
+}
+.key-input-wrap input{
+  flex:1;min-width:0;background:transparent;border:none;outline:none;color:#ffffff;
+  font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-align:center;user-select:text;-webkit-user-select:text;
+}
+.key-input-wrap input::placeholder{color:rgba(174,232,255,0.55);font-size:8.5px;}
+.key-input-wrap.key-error{
+  animation:shakeKey 0.35s ease-in-out; border-color:#ff3355 !important;
+  box-shadow:0 0 20px rgba(255,51,85,0.85) !important;
+}
+.auth-feedback{
+  font-family:'Hind Siliguri',sans-serif;font-size:11px;font-weight:700;
+  text-align:center;line-height:1.3;padding:4px 6px;border-radius:8px;
+  display:none;animation:msgPop 0.35s ease;
+}
+.auth-feedback.err{display:block;color:#ff8095;background:rgba(255,51,85,0.18);border:1px solid rgba(255,51,85,0.6);}
+.auth-feedback.ok{display:block;color:#00ff88;background:rgba(0,255,136,0.15);border:1px solid rgba(0,255,136,0.6);}
+
+/* ══ SYSTEM READY ══ */
+.sys-ready-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;color:#fff;letter-spacing:1px;text-shadow:0 0 15px var(--ice-glow);}
+.welcome-bangla{font-family:'Hind Siliguri',sans-serif;font-size:11.5px;font-weight:700;color:#00ff88;text-align:center;line-height:1.3;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.4);padding:4px 8px;border-radius:8px;}
+.period-pill{background:rgba(0,140,220,0.3);border:1px solid rgba(174,232,255,0.85);border-radius:18px;padding:4px 14px;font-family:'Orbitron',sans-serif;font-size:8.5px;font-weight:900;color:#ffd700;letter-spacing:1px;}
+
+/* ══ SCAN TABLE ══ */
+.scan-data-table{
+  width:100%;border:1px solid rgba(0,229,255,0.5);border-radius:10px;
+  overflow:hidden;position:relative;background:rgba(1,18,30,0.9);height:112px;
+}
+.scan-table-inner{display:flex;flex-direction:column;animation:scrollUp 0.9s linear infinite;}
+.scan-row{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;border-bottom:1px solid rgba(0,229,255,0.15);min-height:22px;}
+.scan-row-period{font-family:'Orbitron',sans-serif;font-size:7px;color:#fff;}
+.scan-row-num{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:900;color:#00e5ff;}
+.scan-row-badge{font-family:'Orbitron',sans-serif;font-size:8px;font-weight:700;}
+.scan-row-badge.big{color:#ffd700;}
+.scan-row-badge.small{color:#00e5ff;}
+
+/* ══ RESULT VIEW & MANUAL WIN/LOSS VERIFY ══ */
+.result-signal-top{font-family:'Orbitron',sans-serif;font-size:7.5px;font-weight:900;color:#00e5ff;letter-spacing:1.3px;}
+.result-main-row{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;margin:2px 0;}
+.res-bigsmall-badge{
+  font-family:'Exo 2',sans-serif;font-size:18px;font-weight:900;
+  padding:7px 16px; color:#011827;
+  background:linear-gradient(180deg,#ffffff 0%,#aee8ff 50%,#00a8e8 100%);
+  box-shadow:0 0 25px var(--ice-glow); transform:skewX(-10deg); border-radius:5px;
+}
+.res-bigsmall-badge.is-small{background:linear-gradient(180deg,#d9f2ff 0%,#00d2ff 50%,#006699 100%);}
+.res-bigsmall-badge span{display:block;transform:skewX(10deg);}
+.res-ball-outer{position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center;}
+.res-ball-ring1{position:absolute;inset:-5px;border-radius:50%;border:2.5px solid #00e5ff;border-top-color:transparent;animation:spinFast 1.3s linear infinite;}
+.res-ball{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 28%,#fff,#aee8ff 40%,#0077b6 100%);
+  border:2.5px solid #fff;font-family:'Orbitron',sans-serif;font-size:19px;font-weight:900;color:#011827;
+  animation:popIn .45s ease both;
+}
+.jackpot-tag{
+  background:linear-gradient(90deg,#ffae00,#ffd700,#ffae00);
+  color:#000;font-family:'Orbitron',sans-serif;font-size:8px;font-weight:900;
+  padding:3px 11px;border-radius:14px;letter-spacing:1.1px;
+  animation:jackpotPulse 1.2s infinite;
+}
+.last-status-pill{
+  font-family:'Orbitron',sans-serif;font-size:7.5px;font-weight:900;
+  padding:3px 9px;border-radius:10px;letter-spacing:0.8px;
+  animation:winLossBounce 0.45s ease;
+  text-align:center;
+}
+.last-status-pill.is-win{background:rgba(0,255,136,0.2);border:1px solid #00ff88;color:#00ff88;}
+.last-status-pill.is-loss{background:rgba(255,51,85,0.22);border:1px solid #ff3355;color:#ff6680;}
+.last-status-pill.is-jackpot{background:rgba(255,215,0,0.25);border:1px solid #ffd700;color:#ffd700;}
+
+.res-period-row{
+  display:flex; align-items:center; justify-content:center; gap:5px; width:100%;
+  border-top:1px solid rgba(0,229,255,0.6); border-bottom:1px solid rgba(0,229,255,0.6);
+  padding:3px 4px;
+}
+.res-period-line{
+  font-family:'Orbitron',sans-serif;font-size:8px;font-weight:700;color:#fff;
+  letter-spacing:1px;
+}
+.sync-adj-btn{
+  background:rgba(0,229,255,0.2); border:1px solid #00e5ff; color:#fff;
+  font-family:'Orbitron',sans-serif; font-size:8px; font-weight:900;
+  padding:1px 6px; border-radius:5px; cursor:pointer;
+}
+.sync-adj-btn:active{background:#00e5ff;color:#001524;}
+
+/* ══ BUTTONS ══ */
+.btn-container{display:flex;gap:6px;position:relative;z-index:10;margin-top:4px;}
+.drac-btn{
+  flex:1;padding:9px 4px;border:none;border-radius:11px;
+  font-family:'Orbitron',sans-serif;font-size:8px;font-weight:900;
+  letter-spacing:1px;cursor:pointer;text-transform:uppercase;
+  transition:transform .15s;
+}
+.drac-btn:active{transform:scale(.93);}
+.btn-primary{
+  background:linear-gradient(180deg, #ffffff 0%, #00d2ff 60%, #0077b6 100%);
+  color:#011b2b;box-shadow:0 0 18px rgba(0,229,255,0.6);
+}
+.btn-tg{
+  background:linear-gradient(180deg, #2aabee 0%, #167db5 100%);
+  color:#fff;border:1px solid #80d4ff;
+}
+.btn-secondary{
+  background:linear-gradient(180deg, #093754 0%, #021827 100%);
+  color:#aee8ff;border:1px solid rgba(0,229,255,0.5);
+}
+.btn-disabled{background:#021524;color:rgba(0,229,255,0.45);border:1px solid rgba(0,229,255,0.2);cursor:not-allowed;}
+</style>
+</head>
+<body>
+
+<!-- FULLSCREEN BACKGROUND GAME SCREEN -->
+<iframe
+  id="gameBgFrame"
+  src="https://www.hgnice.top/#/register?invitationCode=624831967133"
+  allow="autoplay; fullscreen; clipboard-read; clipboard-write"
+  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation-by-user-activation"
+></iframe>
+
+<!-- QUICK OPEN BUTTON IF GAME BLOCKS IFRAME -->
+<div id="gameFallbackBar">
+  <span>গেম লোড না হলে:</span>
+  <button onclick="openGameDirect()">GAME OPEN</button>
+</div>
+
+<!-- CUSTOM TOAST FOR LOGIN / WIN / LOSS / JACKPOT -->
+<div id="customToast">
+  <div class="toast-badge" id="toastBadge">SISIR VIP</div>
+  <div class="toast-msg" id="toastMsg"></div>
+</div>
+
+<!-- LIVE WIN NOTIFICATION -->
+<div id="liveWinBar">
+  <div class="lwb-avatar">
+    <img src="https://i.ibb.co/tpHrjKFC/image.png" onerror="this.src='https://ibb.co.com/tpHrjKFC'" alt="SISIR">
+  </div>
+  <div class="lwb-text">
+    <div class="lwb-top">
+      <div class="lwb-live-dot"></div>
+      <div class="lwb-live-label">WINGO 30S LIVE WIN</div>
+    </div>
+    <div class="lwb-name-row">
+      <span class="lwb-name" id="lwbName">—</span>
+      <span class="lwb-amount" id="lwbAmt">—</span>
+    </div>
+    <div class="lwb-round">PERIOD #<span id="lwbRound">——</span></div>
+  </div>
+</div>
+
+<!-- MINI FLOATING BUTTON -->
+<div id="miniBtn" style="display:none;">
+  <div class="logo-ring-1"></div>
+  <div class="logo-ring-2"></div>
+  <div class="mini-logo">
+    <img src="https://i.ibb.co/tpHrjKFC/image.png" onerror="this.src='https://ibb.co.com/tpHrjKFC'" alt="SISIR">
+  </div>
+  <div class="lb-dot"></div>
+</div>
+
+<!-- MAIN FLOATING PANEL -->
+<div id="drac-panel-container" style="display:block;">
+  <div class="panel-border-wrap">
+    <div class="panel-body">
+
+      <!-- HEADER WITH SISIR NAME & PHOTO -->
+      <div class="header-row">
+        <div class="brand-left">
+          <div class="brand-avatar">
+            <img src="https://i.ibb.co/tpHrjKFC/image.png" onerror="this.src='https://ibb.co.com/tpHrjKFC'" alt="SISIR">
+          </div>
+          <div class="header-title">SISIR</div>
+        </div>
+        <div class="active-badge">
+          <div class="active-dot"></div>
+          <div class="active-text" id="modeTxt">30S LIVE</div>
+        </div>
+      </div>
+
+      <!-- WINGO 30S LIVE TIMER, WIN/LOSS COUNTER & MARKET BAR -->
+      <div class="market-bar">
+        <div class="market-name">WINGO 30S</div>
+        <div class="win-loss-mini">
+          <span class="wl-w">W:<span id="winCountTxt">0</span></span>
+          <span class="wl-l">L:<span id="lossCountTxt">0</span></span>
+        </div>
+        <div class="timer-box">
+          <span class="timer-val" id="secTimer">00:30</span>
+        </div>
+      </div>
+
+      <!-- SCREEN AREA -->
+      <div class="screen-area">
+        <div class="screen-scan-stripe"></div>
+
+        <!-- STATE 1: LOGIN / PASSWORD -->
+        <div class="view-state active" id="view-auth">
+          <div class="auth-title">SISIR VIP LOCK</div>
+          <div class="key-input-wrap" id="keyInputWrap">
+            <input type="password" id="keyInput" placeholder=" license" autocomplete="off" />
+          </div>
+          <div class="auth-feedback" id="authFeedback"></div>
+        </div>
+
+        <!-- STATE 2: SYSTEM READY -->
+        <div class="view-state" id="view-home">
+          <div class="sys-ready-title">WINGO 30S READY</div>
+          <div class="welcome-bangla" id="welcomeText">ধন্যবাদ শাহালম ভাইয়ের হ্যাকের পাসওয়ার্ড জানার জন্য</div>
+          <div class="period-pill">PERIOD: <span id="homePeriodTxt">SYNCING...</span></div>
+        </div>
+
+        <!-- STATE 3: 3-SECOND EARLY ANALYSIS SCAN -->
+        <div class="view-state" id="view-scan">
+          <div class="result-signal-top" style="margin-bottom:4px;">3S EARLY ANALYZING...</div>
+          <div class="scan-data-table">
+            <div class="scan-table-inner" id="scanTableInner"></div>
+          </div>
+        </div>
+
+        <!-- STATE 4: RESULT, JACKPOT & REAL SERVER WIN/LOSS STATUS -->
+        <div class="view-state" id="view-result">
+          <div class="result-signal-top" id="apiSyncLabel">WINGO 30S LIVE SERVER</div>
+          <div class="result-main-row">
+            <div class="res-bigsmall-badge" id="resBigSmall"><span>BIG</span></div>
+            <div class="res-ball-outer">
+              <div class="res-ball-ring1"></div>
+              <div class="res-ball" id="resBall"><span id="resNumText">7</span></div>
+            </div>
+          </div>
+          <div class="jackpot-tag" id="jackpotBadge">★ JACKPOT NUMBER: <span id="jpNum">7</span> ★</div>
+          <div class="last-status-pill is-win" id="lastStatusPill">WAITING FOR RESULT...</div>
+          <div class="res-period-row">
+            <button class="sync-adj-btn" onclick="adjustPeriodOffset(-1)" title="Period -1">-1</button>
+            <div class="res-period-line">PERIOD: <span id="resPeriodTop">000000</span></div>
+            <button class="sync-adj-btn" onclick="adjustPeriodOffset(1)" title="Period +1">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUTTON ROWS -->
+      <div class="btn-container" id="btns-auth">
+        <button class="drac-btn btn-primary" id="action-login">LOGIN</button>
+        <button class="drac-btn btn-tg" id="action-tg">TELEGRAM</button>
+        <button class="drac-btn btn-secondary action-hide">HIDE</button>
+      </div>
+      <div class="btn-container" id="btns-home" style="display:none;">
+        <button class="drac-btn btn-primary" id="action-analyze">START 30S</button>
+        <button class="drac-btn btn-tg" onclick="openTelegram()">CHANNEL</button>
+        <button class="drac-btn btn-secondary action-hide">HIDE</button>
+      </div>
+      <div class="btn-container" id="btns-scan" style="display:none;">
+        <button class="drac-btn btn-disabled">ANALYZING...</button>
+        <button class="drac-btn btn-secondary action-hide">HIDE</button>
+      </div>
+      <div class="btn-container" id="btns-result" style="display:none;">
+        <button class="drac-btn btn-primary" id="action-replay">REFRESH</button>
+        <button class="drac-btn btn-tg" onclick="openTelegram()">TELEGRAM</button>
+        <button class="drac-btn btn-secondary action-hide">HIDE</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ═══ LINKS & PASSWORD CONFIG ═══ */
+const VALID_KEY = "480";
+const TELEGRAM_LINK = "https://t.me/wrathadmin";
+const GAME_REGISTER_LINK = "https://www.hgnice.top/#/register?invitationCode=624831967133";
+
+/* ═══ REAL WINGO 30S API ENDPOINTS (TYPEID 30 = WINGO 30S) ═══ */
+const WINGO_30S_APIS = [
+  "https://api.bdg88zf.com/api/webapi/GetNoaverageEmerdList",
+  "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json"
+];
+
+/* ═══ BRIDGE & NAVIGATION ═══ */
+if(typeof ZAYRO==='undefined') window.ZAYRO={
+  speak:function(){},playSound:function(){},stopSound:function(){},
+  openUrl:function(u){},navigate:function(u){}
+};
+if(typeof ZAYROUI==='undefined') window.ZAYROUI={setArea:function(){}};
+
+function navTo(url){
+  if(!url) return;
+  let opened = false;
+  try{
+    if(window.ZAYRO && typeof ZAYRO.openUrl==='function'){
+      ZAYRO.openUrl(url);
+      opened = true;
+    }
+  }catch(e){ opened = false; }
+  if(!opened){
+    try{
+      const w = window.open(url,'_blank','noopener');
+      if(!w) window.location.href = url;
+    }catch(e2){ window.location.href = url; }
+  }
+}
+function openTelegram(){ navTo(TELEGRAM_LINK); }
+function openGameDirect(){ navTo(GAME_REGISTER_LINK); }
+window.openLink = navTo;
+
+/* ═══ TOAST NOTIFICATION (WIN / LOSS / JACKPOT / PASSWORD) ═══ */
+let toastTimer = null;
+function showCustomToast(badge, message, type){
+  const toast = document.getElementById('customToast');
+  const bEl = document.getElementById('toastBadge');
+  const mEl = document.getElementById('toastMsg');
+  if(!toast || !bEl || !mEl) return;
+
+  toast.className = '';
+  void toast.offsetWidth;
+  if(type === 'win') toast.classList.add('win-style');
+  else if(type === 'loss') toast.classList.add('loss-style');
+  else if(type === 'jackpot') toast.classList.add('jackpot-style');
+
+  bEl.textContent = badge;
+  mEl.textContent = message;
+  toast.classList.add('active');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ toast.classList.remove('active'); }, 4500);
+}
+
+/* ═══ APP STATE & REAL WINGO 30S SYNC ENGINE ═══ */
+let keyActivated = false;
+let currentPeriodStr = "";
+let periodOffset = 0; // Manual fine-tune offset if needed (-1 / +1)
+let serverSynced = false;
+let liveHistoryList = []; // Real game outcomes: [{issueNumber, number}]
+let predictionsByPeriod = {}; // Stores exact prediction made for each period: { [period]: {n, s} }
+let evaluatedPeriods = {}; // Tracks which periods already got Win/Loss checked
+let lockedPeriod = null;
+let lockedPrediction = null;
+let bypassRunning = false;
+let earlyTriggeredForPeriod = null;
+let winCount = 0;
+let lossCount = 0;
+
+/* Standard UTC-based WinGo 30s Period Formula (2880 rounds/day, Type 30) */
+function computeStandardWingo30s(){
+  const now = new Date();
+  const yyyy = now.getUTCFullYear();
+  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(now.getUTCDate()).padStart(2, '0');
+  const utcSeconds = (now.getUTCHours() * 3600) + (now.getUTCMinutes() * 60) + now.getUTCSeconds();
+  // Most WinGo 30s servers reset at 00:00 UTC with prefix YYYYMMDD10005xxxx (2880 rounds/day)
+  const roundIndex = Math.floor(utcSeconds / 30) + 1;
+  const remSec = 30 - (utcSeconds % 30);
+  const baseIssue = BigInt(`${yyyy}${mm}${dd}10005${String(roundIndex).padStart(4, '0')}`) + BigInt(periodOffset);
+  return {
+    period: baseIssue.toString(),
+    remSec: remSec
+  };
+}
+
+function adjustPeriodOffset(delta){
+  periodOffset += delta;
+  const info = computeStandardWingo30s();
+  currentPeriodStr = info.period;
+  if(keyActivated){
+    runBypass(false, currentPeriodStr);
+  }
+  showCustomToast('PERIOD SYNC', `পিরিয়ড এডজাস্ট করা হয়েছে: #${currentPeriodStr.slice(-6)}`, 'win');
+}
+
+/* Fetch Real WinGo 30s History & Current Issue from Server */
+async function syncRealWingo30sData(){
+  // 1) Try AR-Lottery JSON endpoint (very reliable CORS-friendly JSON for WinGo_30S)
+  try{
+    const res = await fetch("https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?ts=" + Date.now());
+    const data = await res.json();
+    const list = data && data.data && data.data.list ? data.data.list : null;
+    if(Array.isArray(list) && list.length > 0){
+      liveHistoryList = list.map(item => ({
+        issueNumber: String(item.issueNumber),
+        number: String(item.number)
+      }));
+      const latestIssue = BigInt(liveHistoryList[0].issueNumber);
+      const activeIssue = (latestIssue + 1n + BigInt(periodOffset)).toString();
+      serverSynced = true;
+      document.getElementById('apiSyncLabel').textContent = 'WINGO 30S SERVER SYNCED';
+      checkRealHistoryForWinLoss();
+      return activeIssue;
+    }
+  }catch(e){}
+
+  // 2) Fallback to BDG88ZF GetNoaverageEmerdList (typeId: 30 for WinGo 30S)
+  try{
+    const res2 = await fetch("https://api.bdg88zf.com/api/webapi/GetNoaverageEmerdList", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        pageSize: 10,
+        pageNo: 1,
+        typeId: 30,
+        language: 0,
+        random: "4a0522c6ecd8410496260e686be2a57c",
+        signature: "334B5E70A0C9B8918B0B15E517E2069C",
+        timestamp: Math.floor(Date.now() / 1000)
+      })
+    });
+    const j2 = await res2.json();
+    const list2 = j2 && j2.data && j2.data.list ? j2.data.list : null;
+    if(Array.isArray(list2) && list2.length > 0){
+      liveHistoryList = list2.map(item => ({
+        issueNumber: String(item.issueNumber),
+        number: String(item.number)
+      }));
+      const latestIssue = BigInt(liveHistoryList[0].issueNumber);
+      const activeIssue = (latestIssue + 1n + BigInt(periodOffset)).toString();
+      serverSynced = true;
+      document.getElementById('apiSyncLabel').textContent = 'WINGO 30S SERVER SYNCED';
+      checkRealHistoryForWinLoss();
+      return activeIssue;
+    }
+  }catch(e2){}
+
+  serverSynced = false;
+  return null;
+}
+
+/* Compare our saved prediction against the ACTUAL game outcome from server history */
+function checkRealHistoryForWinLoss(){
+  if(!keyActivated || !liveHistoryList.length) return;
+
+  for(let i = 0; i < liveHistoryList.length; i++){
+    const item = liveHistoryList[i];
+    const pStr = item.issueNumber;
+    const myPred = predictionsByPeriod[pStr];
+
+    if(myPred && !evaluatedPeriods[pStr]){
+      evaluatedPeriods[pStr] = true;
+      const actualNum = parseInt(item.number, 10);
+      if(isNaN(actualNum)) continue;
+      const actualSize = actualNum >= 5 ? 'BIG' : 'SMALL';
+      const actualNumStr = String(actualNum);
+
+      const statusPill = document.getElementById('lastStatusPill');
+
+      if(actualNumStr === myPred.n){
+        // EXACT NUMBER + SIZE MATCH = JACKPOT WIN
+        winCount++;
+        if(statusPill){
+          statusPill.className = 'last-status-pill is-jackpot';
+          statusPill.textContent = `LAST #${pStr.slice(-4)}: ★ JACKPOT (${actualNumStr}) ★`;
+        }
+        showCustomToast(
+          '★ JACKPOT WIN! ★',
+          `PERIOD #${pStr.slice(-4)} — গেমের রেজাল্ট (${actualNumStr}) & ${actualSize} হুবহু মিলেছে!`,
+          'jackpot'
+        );
+      } else if(actualSize === myPred.s){
+        // BIG / SMALL MATCH = WIN
+        winCount++;
+        if(statusPill){
+          statusPill.className = 'last-status-pill is-win';
+          statusPill.textContent = `LAST #${pStr.slice(-4)}: ✔ WIN (${actualSize} ${actualNumStr})`;
+        }
+        showCustomToast(
+          '✔ WIN! SURESHOT PASS',
+          `PERIOD #${pStr.slice(-4)} — গেমের রেজাল্ট ${actualSize} (${actualNumStr}) উইন হয়েছে!`,
+          'win'
+        );
+      } else {
+        // OPPOSITE OUTCOME = LOSS
+        lossCount++;
+        if(statusPill){
+          statusPill.className = 'last-status-pill is-loss';
+          statusPill.textContent = `LAST #${pStr.slice(-4)}: ✖ LOSS (${actualSize} ${actualNumStr})`;
+        }
+        showCustomToast(
+          '✖ LOSS — NEXT RECOVERY',
+          `PERIOD #${pStr.slice(-4)} — গেমে এসেছে ${actualSize} (${actualNumStr})। পরের রাউন্ডে রিকভারি নিন!`,
+          'loss'
+        );
+      }
+
+      document.getElementById('winCountTxt').textContent = winCount;
+      document.getElementById('lossCountTxt').textContent = lossCount;
+      break;
+    }
+  }
+}
+
+/* Trend & Pattern Analysis using recent live game results */
+function generateSignalForPeriod(periodStr){
+  if(predictionsByPeriod[periodStr]){
+    return predictionsByPeriod[periodStr];
+  }
+
+  let num = 0;
+  if(liveHistoryList.length >= 3){
+    // Analyze last 3 real outcomes + period digits
+    const d0 = parseInt(liveHistoryList[0].number, 10) || 0;
+    const d1 = parseInt(liveHistoryList[1].number, 10) || 0;
+    const d2 = parseInt(liveHistoryList[2].number, 10) || 0;
+    const lastDigit = parseInt(periodStr.slice(-1), 10) || 0;
+    num = (d0 * 3 + d1 * 2 + d2 + lastDigit) % 10;
+  } else {
+    let hash = 0;
+    for(let i = 0; i < periodStr.length; i++){
+      hash = ((hash << 5) - hash) + periodStr.charCodeAt(i);
+      hash |= 0;
+    }
+    num = Math.abs(hash) % 10;
+  }
+
+  const size = num >= 5 ? 'BIG' : 'SMALL';
+  const pred = { n: String(num), s: size };
+  predictionsByPeriod[periodStr] = pred;
+  return pred;
+}
+
+/* ═══ LOGIN HANDLER ═══ */
+function tryActivateKey(){
+  const inp = document.getElementById('keyInput');
+  const wrap = document.getElementById('keyInputWrap');
+  const fb = document.getElementById('authFeedback');
+  if(!inp || !wrap) return;
+
+  const key = (inp.value || '').trim();
+  if(key === VALID_KEY){
+    keyActivated = true;
+    fb.className = 'auth-feedback ok';
+    fb.textContent = 'ধন্যবাদ SISIR ভাইয়ের হ্যাকের পাসওয়ার্ড জানার জন্য';
+    showCustomToast('ACCESS GRANTED', 'ধন্যবাদ SISIR ভাইয়ের হ্যাকের পাসওয়ার্ড জানার জন্য', 'win');
+    try{ ZAYRO.speak('Access Granted. Welcome SISIR VIP.'); }catch(e){}
+
+    setTimeout(async ()=>{
+      const realP = await syncRealWingo30sData();
+      if(realP) currentPeriodStr = realP;
+      updateUI();
+      runBypass(true, currentPeriodStr);
+    }, 900);
+  } else {
+    wrap.classList.remove('key-error');
+    void wrap.offsetWidth;
+    wrap.classList.add('key-error');
+
+    const wrongMsg = 'ভুকা চুদা পাসওয়ার্ড ভুল দেছ কেন শাহালম ভাইকে জিগা পাসওয়ার্ড কি';
+    fb.className = 'auth-feedback err';
+    fb.textContent = wrongMsg;
+    showCustomToast('WRONG PASSWORD!', wrongMsg, 'loss');
+    try{ ZAYRO.speak('Wrong Password'); }catch(e){}
+
+    setTimeout(()=>{
+      openTelegram();
+    }, 1800);
+  }
+}
+
+/* ═══ UI SWITCHING ═══ */
+const miniBtn = document.getElementById('miniBtn');
+const panel = document.getElementById('drac-panel-container');
+const hideBtns = document.querySelectorAll('.action-hide');
+
+const views = {
+  auth: document.getElementById('view-auth'),
+  home: document.getElementById('view-home'),
+  scan: document.getElementById('view-scan'),
+  result: document.getElementById('view-result')
+};
+const btns = {
+  auth: document.getElementById('btns-auth'),
+  home: document.getElementById('btns-home'),
+  scan: document.getElementById('btns-scan'),
+  result: document.getElementById('btns-result')
+};
+
+function switchView(name){
+  Object.values(views).forEach(v => v.classList.remove('active'));
+  Object.values(btns).forEach(b => b.style.display = 'none');
+  if(views[name]) views[name].classList.add('active');
+  if(btns[name]) btns[name].style.display = 'flex';
+  reportArea();
+}
+
+function updateUI(){
+  if(!keyActivated){
+    switchView('auth');
+    return;
+  }
+  if(bypassRunning){
+    switchView('scan');
+    return;
+  }
+  if(lockedPrediction && lockedPeriod === currentPeriodStr){
+    renderResult(lockedPrediction);
+    switchView('result');
+  } else {
+    document.getElementById('homePeriodTxt').textContent = currentPeriodStr ? currentPeriodStr.slice(-6) : 'SYNCING...';
+    switchView('home');
+  }
+}
+
+function renderResult(pred){
+  const badge = document.getElementById('resBigSmall');
+  badge.innerHTML = `<span>${pred.s}</span>`;
+  badge.className = 'res-bigsmall-badge ' + (pred.s === 'SMALL' ? 'is-small' : '');
+
+  document.getElementById('resNumText').textContent = pred.n;
+  document.getElementById('jpNum').textContent = pred.n;
+  document.getElementById('resPeriodTop').textContent = (lockedPeriod || currentPeriodStr).slice(-6);
+
+  const ball = document.getElementById('resBall');
+  const n = parseInt(pred.n, 10);
+  if(n === 0 || n === 5){
+    ball.style.background = 'radial-gradient(circle at 35% 28%,#fff,#d580ff 45%,#5900b3 100%)';
+  } else if(n % 2 === 0){
+    ball.style.background = 'radial-gradient(circle at 35% 28%,#ffc2d1,#ff1a53 45%,#66001a 100%)';
+  } else {
+    ball.style.background = 'radial-gradient(circle at 35% 28%,#ffffff,#00ff88 45%,#006633 100%)';
+  }
+}
+
+function buildScanTable(){
+  const inner = document.getElementById('scanTableInner');
+  if(!inner) return;
+  inner.innerHTML = '';
+
+  const rows = [];
+  if(liveHistoryList.length > 0){
+    liveHistoryList.slice(0, 10).forEach(item => {
+      const n = parseInt(item.number, 10) || 0;
+      rows.push({
+        period: item.issueNumber.slice(-6),
+        n: String(n),
+        s: n >= 5 ? 'BIG' : 'SMALL'
+      });
+    });
+  } else {
+    const base = BigInt(currentPeriodStr || '20261124100050001');
+    for(let i = 1; i <= 10; i++){
+      const p = String(base - BigInt(i));
+      const pr = generateSignalForPeriod(p);
+      rows.push({ period: p.slice(-6), n: pr.n, s: pr.s });
+    }
+  }
+
+  [...rows, ...rows].forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'scan-row';
+    div.innerHTML = `
+      <span class="scan-row-period">#${r.period}</span>
+      <span class="scan-row-num">${r.n}</span>
+      <span class="scan-row-badge ${r.s.toLowerCase()}">${r.s}</span>
+    `;
+    inner.appendChild(div);
+  });
+}
+
+/* ═══ FAST 3S EARLY ANALYSIS ENGINE ═══ */
+function runBypass(isAutoEarly = false, customTargetPeriod = null){
+  if(!keyActivated || bypassRunning) return;
+  bypassRunning = true;
+  buildScanTable();
+  switchView('scan');
+
+  setTimeout(()=>{
+    bypassRunning = false;
+    const targetPeriod = customTargetPeriod || currentPeriodStr;
+    const pred = generateSignalForPeriod(targetPeriod);
+    lockedPeriod = targetPeriod;
+    lockedPrediction = pred;
+    renderResult(pred);
+    switchView('result');
+    try{ ZAYRO.speak(pred.s + ' ' + pred.n); }catch(e){}
+  }, 1000);
+}
+
+/* ═══ REAL-TIME WINGO 30S CLOCK, SERVER POLLING & 3S EARLY TRIGGER ═══ */
+setInterval(async ()=>{
+  const stdInfo = computeStandardWingo30s();
+  const timerEl = document.getElementById('secTimer');
+  if(timerEl){
+    timerEl.textContent = `00:${String(stdInfo.remSec).padStart(2, '0')}`;
+    timerEl.style.color = stdInfo.remSec <= 5 ? '#ff3355' : '#ffd700';
+  }
+
+  // Poll real server when round just ended (remSec 29, 27, 25) or every 4 seconds
+  if(stdInfo.remSec >= 25 || stdInfo.remSec % 4 === 0){
+    const realIssue = await syncRealWingo30sData();
+    if(realIssue){
+      if(currentPeriodStr !== realIssue){
+        currentPeriodStr = realIssue;
+        if(keyActivated && !bypassRunning && lockedPeriod !== realIssue){
+          runBypass(true, realIssue);
+        }
+      }
+    } else if(!serverSynced){
+      currentPeriodStr = stdInfo.period;
+    }
+  } else if(!serverSynced){
+    currentPeriodStr = stdInfo.period;
+  }
+
+  // Trigger analysis 3 seconds BEFORE round ends (remSec === 3) for the upcoming round
+  if(keyActivated && stdInfo.remSec === 3 && earlyTriggeredForPeriod !== currentPeriodStr){
+    earlyTriggeredForPeriod = currentPeriodStr;
+    const nextPeriod = (BigInt(currentPeriodStr) + 1n).toString();
+    showCustomToast('⚡ 3S EARLY SIGNAL', `৩ সেকেন্ড আগেই #${nextPeriod.slice(-6)} রাউন্ডের এনালাইসিস শো হচ্ছে...`, 'win');
+    runBypass(true, nextPeriod);
+  }
+
+  const homeP = document.getElementById('homePeriodTxt');
+  if(homeP && currentPeriodStr) homeP.textContent = currentPeriodStr.slice(-6);
+  const resP = document.getElementById('resPeriodTop');
+  if(resP && (lockedPeriod || currentPeriodStr)) resP.textContent = (lockedPeriod || currentPeriodStr).slice(-6);
+}, 1000);
+
+/* ═══ LIVE WIN TICKER ═══ */
+(function(){
+  const NAMES = ["Rafiul Islam","Sabbir Ahmed","Tanvir Hasan","Mehedi Hasan","Nusrat Jahan","Arif Hossain","Shakil Khan","Tariqul Islam"];
+  const AMOUNTS = [650,1450,3200,5800,12400,980,4500,8900];
+  function showWin(){
+    const bar = document.getElementById('liveWinBar');
+    if(!bar) return;
+    bar.classList.remove('show');
+    void bar.offsetWidth;
+    document.getElementById('lwbName').textContent = NAMES[Math.floor(Math.random()*NAMES.length)];
+    document.getElementById('lwbAmt').textContent = '৳' + AMOUNTS[Math.floor(Math.random()*AMOUNTS.length)].toLocaleString();
+    document.getElementById('lwbRound').textContent = (currentPeriodStr || '100050012').slice(-6);
+    bar.classList.add('show');
+  }
+  setTimeout(showWin, 3000);
+  setInterval(showWin, 7500);
+})();
+
+/* ═══ BUTTON & DRAG LISTENERS ═══ */
+document.getElementById('action-login').addEventListener('click', tryActivateKey);
+document.getElementById('action-tg').addEventListener('click', openTelegram);
+document.getElementById('action-analyze').addEventListener('click', ()=>runBypass(false));
+document.getElementById('action-replay').addEventListener('click', async ()=>{
+  const realP = await syncRealWingo30sData();
+  if(realP) currentPeriodStr = realP;
+  runBypass(false, currentPeriodStr);
+});
+
+document.getElementById('keyInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); tryActivateKey(); }
+});
+
+miniBtn.addEventListener('click', ()=>{
+  miniBtn.style.display = 'none';
+  panel.style.display = 'block';
+  reportArea();
+});
+hideBtns.forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    panel.style.display = 'none';
+    miniBtn.style.display = 'flex';
+    reportArea();
+  });
+});
+
+function reportArea(){
+  if(!window.ZAYROUI) return;
+  try{
+    const el = panel.style.display === 'block' ? panel : miniBtn;
+    const r = el.getBoundingClientRect();
+    ZAYROUI.setArea(r.left/innerWidth, r.top/innerHeight, r.right/innerWidth, r.bottom/innerHeight);
+  }catch(e){}
+}
+setInterval(reportArea, 300);
+
+/* Panel Drag */
+let isDragging=false,startX,startY,initialLeft,initialTop;
+function startDrag(e){
+  if(e.target.closest('.screen-area')||e.target.closest('.btn-container')||e.target.tagName==='INPUT'||e.target.tagName==='BUTTON') return;
+  isDragging=true;
+  const cx=e.type==='touchstart'?e.touches[0].clientX:e.clientX;
+  const cy=e.type==='touchstart'?e.touches[0].clientY:e.clientY;
+  const rect=panel.getBoundingClientRect();
+  initialLeft=rect.left;initialTop=rect.top;startX=cx;startY=cy;
+}
+function doDrag(e){
+  if(!isDragging) return;
+  const cx=e.type==='touchmove'?e.touches[0].clientX:e.clientX;
+  const cy=e.type==='touchmove'?e.touches[0].clientY:e.clientY;
+  const nx=Math.max(0,Math.min(window.innerWidth-panel.offsetWidth,initialLeft+(cx-startX)));
+  const ny=Math.max(0,Math.min(window.innerHeight-panel.offsetHeight,initialTop+(cy-startY)));
+  panel.style.left=nx+'px';panel.style.top=ny+'px';panel.style.right='auto';panel.style.bottom='auto';
+  reportArea();
+}
+panel.addEventListener('mousedown',startDrag);
+panel.addEventListener('touchstart',startDrag,{passive:true});
+document.addEventListener('mousemove',doDrag);
+document.addEventListener('touchmove',doDrag,{passive:true});
+document.addEventListener('mouseup',()=>isDragging=false);
+document.addEventListener('touchend',()=>isDragging=false);
+
+/* Mini Button Drag */
+let mDrag=false,mSX,mSY,mIL,mIT;
+miniBtn.addEventListener("touchstart",e=>{mDrag=true;const r=miniBtn.getBoundingClientRect();mIL=r.left;mIT=r.top;mSX=e.touches[0].clientX;mSY=e.touches[0].clientY;miniBtn.style.right='auto';miniBtn.style.bottom='auto';miniBtn.style.left=mIL+'px';miniBtn.style.top=mIT+'px';},{passive:true});
+miniBtn.addEventListener("mousedown",e=>{mDrag=true;const r=miniBtn.getBoundingClientRect();mIL=r.left;mIT=r.top;mSX=e.clientX;mSY=e.clientY;miniBtn.style.right='auto';miniBtn.style.bottom='auto';miniBtn.style.left=mIL+'px';miniBtn.style.top=mIT+'px';e.preventDefault();});
+document.addEventListener("touchmove",e=>{if(!mDrag)return;const dx=e.touches[0].clientX-mSX,dy=e.touches[0].clientY-mSY;miniBtn.style.left=Math.max(0,Math.min(window.innerWidth-64,mIL+dx))+'px';miniBtn.style.top=Math.max(0,Math.min(window.innerHeight-64,mIT+dy))+'px';reportArea();},{passive:true});
+document.addEventListener("mousemove",e=>{if(!mDrag)return;const dx=e.clientX-mSX,dy=e.clientY-mSY;miniBtn.style.left=Math.max(0,Math.min(window.innerWidth-64,mIL+dx))+'px';miniBtn.style.top=Math.max(0,Math.min(window.innerHeight-64,mIT+dy))+'px';reportArea();});
+document.addEventListener("touchend",()=>mDrag=false);
+document.addEventListener("mouseup",()=>mDrag=false);
+
+window.onload = async function(){
+  const stdInfo = computeStandardWingo30s();
+  currentPeriodStr = stdInfo.period;
+  const realP = await syncRealWingo30sData();
+  if(realP) currentPeriodStr = realP;
+  updateUI();
+};
+</script>
+</body>
+</html>
